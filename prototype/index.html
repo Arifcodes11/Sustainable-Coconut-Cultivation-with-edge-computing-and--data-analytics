@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CocoSmart — Animated Prototype | Edge AI for Coconut Farms</title>
+<meta name="description" content="Animated prototype of CocoSmart: Jetson Nano edge AI that counts coconut maturity and detects leaf disease in Tumkur, Karnataka.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04120a; --bg2:#071c10; --panel:#0a2415; --panel2:#0d2d1a;
+  --line:rgba(163,230,53,.16); --line2:rgba(255,255,255,.08);
+  --lime:#a3e635; --lime2:#65a30d; --amber:#f59e0b; --amber2:#fbbf24;
+  --ink:#ecfdf5; --muted:#9fc7ae; --faint:#6b927b;
+  --radius:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--lime);color:#04120a}
+a{color:var(--lime)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;letter-spacing:-.01em}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* ---------- prototype banner ---------- */
+.proto-banner{
+  position:relative;z-index:30;
+  background:linear-gradient(90deg,#3a2a04,#57400a 45%,#3a2a04);
+  border-bottom:1px solid rgba(245,158,11,.45);
+  color:#fde68a;text-align:center;
+  padding:10px 18px;font-size:13.5px;font-weight:600;
+}
+.proto-banner strong{color:#fff7e0;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.proto-banner .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber2);margin-right:8px;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(4,18,10,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:14px}
+.logo{display:flex;align-items:center;gap:11px;font-family:Fraunces,serif;font-weight:800;font-size:23px;color:var(--ink);text-decoration:none}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,var(--lime),var(--lime2));display:grid;place-items:center;font-size:21px;box-shadow:0 8px 24px -8px rgba(163,230,53,.7)}
+.nav-links{display:flex;gap:26px;font-size:14px;font-weight:600}
+.nav-links a{color:var(--muted);text-decoration:none}
+.nav-links a:hover{color:var(--lime)}
+.badge{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(245,158,11,.55);color:var(--amber2);background:rgba(245,158,11,.1);border-radius:999px;padding:5px 13px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 30px;background:
+  radial-gradient(900px 480px at 82% -10%,rgba(163,230,53,.14),transparent 60%),
+  radial-gradient(700px 420px at 8% 30%,rgba(245,158,11,.08),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg))}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--lime);margin-bottom:16px}
+.hero h1{font-size:clamp(44px,7vw,80px);font-weight:800}
+.hero h1 .grad{background:linear-gradient(92deg,var(--lime),var(--amber2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{max-width:640px;color:var(--muted);font-size:clamp(16px,2vw,19px);margin:20px 0 28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;text-decoration:none;
+  background:linear-gradient(135deg,var(--lime),#84cc16);color:#0a1f05;font-weight:800;font-size:15px;
+  padding:14px 26px;border-radius:999px;transition:transform .25s,box-shadow .25s;box-shadow:0 14px 34px -12px rgba(163,230,53,.65)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:44px 0 8px}
+.stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stat b{display:block;font-family:Fraunces,serif;font-size:clamp(26px,3.4vw,38px);color:var(--lime)}
+.stat.amber b{color:var(--amber2)}
+.stat span{font-size:13px;color:var(--muted);font-weight:600}
+
+/* grove scene */
+.grove{margin:34px 0 10px;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#07271a 0%,#051a10 62%,#03130b 100%);box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+.grove svg{display:block;width:100%;height:auto}
+.drone{animation:droneFly 11s ease-in-out infinite}
+@keyframes droneFly{0%,100%{transform:translate(0,0)}25%{transform:translate(300px,-26px)}55%{transform:translate(560px,6px)}80%{transform:translate(240px,-14px)}}
+.rotor{transform-origin:center;animation:rotor .16s linear infinite}
+@keyframes rotor{from{transform:scaleX(1)}50%{transform:scaleX(.25)}to{transform:scaleX(1)}}
+.scancone{animation:conePulse 2.6s ease-in-out infinite}
+@keyframes conePulse{0%,100%{opacity:.34}50%{opacity:.6}}
+.frond{transform-origin:bottom center;animation:sway 5.5s ease-in-out infinite}
+.frond.d2{animation-delay:-1.8s}.frond.d3{animation-delay:-3.4s}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+.ring{transform-origin:center;animation:ringPulse 2.8s ease-out infinite}
+.ring.r2{animation-delay:1.4s}
+@keyframes ringPulse{0%{transform:scale(.35);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.firefly{animation:firefly 6s ease-in-out infinite}
+@keyframes firefly{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:.95;transform:translateY(-14px)}}
+
+/* ---------- sections ---------- */
+section{padding:66px 0}
+.sec-head{max-width:720px;margin-bottom:34px}
+.sec-head h2{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.sec-head p{color:var(--muted);margin-top:12px;font-size:16.5px}
+.panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:26px}
+.sim-tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber2);border:1px dashed rgba(245,158,11,.5);border-radius:6px;padding:2px 8px}
+
+/* console */
+.console-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:stretch}
+.scan-stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:linear-gradient(180deg,#082a1b,#04170d)}
+.scan-stage svg{display:block;width:100%;height:auto}
+.scanline{position:absolute;top:0;bottom:0;width:3px;left:-4px;background:linear-gradient(180deg,transparent,var(--lime),transparent);box-shadow:0 0 26px 6px rgba(163,230,53,.55);opacity:0;pointer-events:none}
+.scanline.running{opacity:1;animation:sweep 3.4s ease-in-out forwards}
+@keyframes sweep{from{left:1%}to{left:98%}}
+.det{opacity:0;transform:scale(.7);transform-box:fill-box;transform-origin:center;transition:opacity .45s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+.det.show{opacity:1;transform:scale(1)}
+.console-side{display:flex;flex-direction:column;gap:16px}
+.counter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.counter{background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:16px;padding:16px}
+.counter b{display:block;font-family:"JetBrains Mono",monospace;font-size:30px;color:var(--ink)}
+.counter span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.counter.mature b{color:var(--amber2)} .counter.tender b{color:var(--lime)} .counter.immature b{color:#7dd3fc}
+.result-card{border:1px solid rgba(245,158,11,.4);background:linear-gradient(160deg,rgba(245,158,11,.12),rgba(0,0,0,.25));border-radius:16px;padding:18px;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.result-card.show{opacity:1;transform:none}
+.result-card h3{font-size:19px;color:var(--amber2);margin-bottom:6px}
+.result-card p{font-size:14.5px;color:#fde9c8}
+.scan-status{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-height:22px}
+.scan-status .ok{color:var(--lime)}
+
+/* telemetry */
+.tele-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:auto -30% -55% auto;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.16),transparent 70%)}
+.tile .label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;gap:8px}
+.tile .value{font-family:"JetBrains Mono",monospace;font-size:34px;font-weight:700;margin:8px 0 2px}
+.tile .value small{font-size:16px;color:var(--muted)}
+.tile .sub{font-size:13px;color:var(--muted)}
+.tile .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+.tile .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width 1.2s ease}
+.tile.amber .bar i{background:linear-gradient(90deg,#b45309,var(--amber2))}
+.pulse-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);animation:blink 1.8s infinite}
+
+/* charts */
+.chart-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}
+.chart-panel h3{font-size:21px;margin-bottom:4px}
+.chart-panel .hint{color:var(--muted);font-size:14px;margin-bottom:18px}
+.ybar{transform-origin:bottom;transform-box:fill-box;transform:scaleY(0);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+.inview .ybar{transform:scaleY(1)}
+.donut-seg{transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)}
+.legend{display:flex;flex-direction:column;gap:9px;font-size:14px;font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:9px}
+.legend .n{float:right;font-family:"JetBrains Mono",monospace;color:var(--muted)}
+
+/* recommendation */
+.reco{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+.reco-avatar{width:74px;height:74px;border-radius:22px;background:linear-gradient(140deg,var(--amber),#b45309);display:grid;place-items:center;font-size:36px;box-shadow:0 16px 36px -14px rgba(245,158,11,.8)}
+.lang-toggle{display:inline-flex;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.lang-toggle button{border:none;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;padding:7px 18px;border-radius:999px;cursor:pointer;transition:.25s}
+.lang-toggle button.active{background:var(--lime);color:#0a1f05}
+.reco-text{font-size:clamp(17px,2.2vw,21px);line-height:1.65;margin:16px 0 8px;min-height:104px}
+.reco-meta{color:var(--faint);font-size:13.5px}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:stretch}
+.arch-step{position:relative;background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px;margin-right:34px}
+.arch-step:last-child{margin-right:0}
+.arch-step:not(:last-child)::after{content:"➜";position:absolute;right:-30px;top:50%;transform:translateY(-50%);color:var(--lime);font-size:20px;z-index:2}
+.arch-step .icon{font-size:32px;margin-bottom:12px}
+.arch-step h3{font-size:18px;margin-bottom:7px}
+.arch-step p{font-size:13.5px;color:var(--muted)}
+.arch-step .tag{display:inline-block;margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--lime);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+
+/* results + footer */
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+footer{border-top:1px solid var(--line2);padding:40px 0 52px;color:var(--muted);font-size:14.5px;background:#030d07}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:center}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.reveal.inview{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .console-grid,.chart-grid{grid-template-columns:1fr}
+  .tele-grid,.hero-stats,.results{grid-template-columns:repeat(2,1fr)}
+  .arch{grid-template-columns:1fr;gap:16px}
+  .arch-step{margin-right:0}
+  .arch-step:not(:last-child)::after{content:"⬇";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}
+  .nav-links{display:none}
+  .reco{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .tele-grid,.hero-stats,.results,.counter-grid{grid-template-columns:1fr 1fr}
+  section{padding:48px 0}
+  .panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+  .ybar{transform:scaleY(1)}
+}
+</style>
+</head>
+<body>
+
+<div class="proto-banner" role="note">
+  <span class="dot" aria-hidden="true"></span><strong>Animated prototype</strong> —
+  the real CocoSmart system runs on an NVIDIA Jetson Nano with farm cameras / a drone and soil sensors in Tumkur, Karnataka.
+  This page simulates that output so you can see exactly how it works, without the hardware.
+</div>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="logo-mark">🥥</span>CocoSmart</a>
+    <div class="nav-links">
+      <a href="#console">Drone console</a>
+      <a href="#telemetry">Telemetry</a>
+      <a href="#forecast">Yield forecast</a>
+      <a href="#how">How it works</a>
+    </div>
+    <span class="badge">⬢ Prototype demo</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Edge AI · Kalpataru Nadu · Tumkur</p>
+    <h1>The coconut grove,<br><span class="grad">read by a machine.</span></h1>
+    <p class="lede">CocoSmart flies a camera over the palms, counts every coconut by maturity, spots leaf disease early,
+      and turns it into harvest advice a farmer can act on — all computed on a Jetson Nano at the edge of the farm,
+      no cloud round-trip, no waiting.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#console">▶&nbsp; Run the drone scan</a>
+      <a class="btn ghost" href="#how">How the real system works</a>
+    </div>
+
+    <div class="grove" aria-hidden="true">
+      <svg viewBox="0 0 1160 380" role="img" aria-label="Animated palm grove with a scanning drone and sensor nodes">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a3320"/><stop offset=".65" stop-color="#062215"/><stop offset="1" stop-color="#04170d"/>
+          </linearGradient>
+          <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a3e635" stop-opacity=".55"/><stop offset="1" stop-color="#a3e635" stop-opacity="0"/>
+          </linearGradient>
+          <g id="palm">
+            <path d="M0 0 Q7 -95 -4 -168" stroke="#5b4426" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <g class="frond">
+              <path d="M-4 -168 Q-78 -208 -128 -172" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M-4 -168 Q-52 -224 -108 -222" stroke="#16a34a" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M-4 -168 Q4 -232 44 -238" stroke="#4ade80" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M-4 -168 Q64 -216 122 -186" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M-4 -168 Q78 -188 118 -138" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
+            </g>
+            <circle cx="-16" cy="-156" r="11" fill="#b45309"/><circle cx="8" cy="-150" r="10" fill="#f59e0b"/><circle cx="-4" cy="-140" r="9" fill="#84cc16"/>
+          </g>
+          <g id="sensor">
+            <circle class="ring" r="16" fill="none" stroke="#a3e635" stroke-width="2"/>
+            <circle class="ring r2" r="16" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="-4" y="-26" width="8" height="26" rx="3" fill="#365314"/>
+            <circle cy="-32" r="8" fill="#a3e635"/><circle cy="-32" r="3.5" fill="#04120a"/>
+          </g>
+        </defs>
+        <rect width="1160" height="380" fill="url(#sky)"/>
+        <circle cx="1010" cy="66" r="34" fill="#fbbf24" opacity=".9"/>
+        <circle cx="1010" cy="66" r="58" fill="#f59e0b" opacity=".16"/>
+        <g fill="#d9f99d">
+          <circle class="firefly" cx="180" cy="120" r="3"/><circle class="firefly" cx="430" cy="80" r="2.5" style="animation-delay:-2s"/>
+          <circle class="firefly" cx="700" cy="140" r="3" style="animation-delay:-4s"/><circle class="firefly" cx="920" cy="170" r="2.5" style="animation-delay:-1s"/>
+        </g>
+        <path d="M0 318 Q290 282 580 310 T1160 302 V380 H0 Z" fill="#052e16"/>
+        <path d="M0 344 Q360 316 720 340 T1160 334 V380 H0 Z" fill="#041f10"/>
+        <use href="#palm" transform="translate(120,338) scale(.92)"/>
+        <use href="#palm" transform="translate(330,348) scale(1.08)"/>
+        <use href="#palm" transform="translate(560,340) scale(.85)"/>
+        <use href="#palm" transform="translate(790,350) scale(1.12)"/>
+        <use href="#palm" transform="translate(1020,342) scale(.95)"/>
+        <use href="#sensor" transform="translate(225,352)"/>
+        <use href="#sensor" transform="translate(675,356)"/>
+        <use href="#sensor" transform="translate(915,350)"/>
+        <g class="drone">
+          <polygon class="scancone" points="150,96 78,300 232,300" fill="url(#cone)"/>
+          <g transform="translate(150,88)">
+            <rect x="-26" y="-9" width="52" height="18" rx="9" fill="#1a2e1f" stroke="#a3e635" stroke-width="1.6"/>
+            <circle cy="12" r="7" fill="#0a2415" stroke="#f59e0b" stroke-width="2"/><circle cy="12" r="2.6" fill="#fbbf24"/>
+            <g stroke="#9fc7ae" stroke-width="3" stroke-linecap="round">
+              <line x1="-24" y1="-6" x2="-46" y2="-16"/><line x1="24" y1="-6" x2="46" y2="-16"/>
+            </g>
+            <ellipse class="rotor" cx="-52" cy="-18" rx="24" ry="3.4" fill="#d9f99d" opacity=".85"/>
+            <ellipse class="rotor" cx="52" cy="-18" rx="24" ry="3.4" fill="#d9f99d" opacity=".85"/>
+            <circle cx="-14" cy="0" r="3" fill="#a3e635"/><circle cx="14" cy="0" r="3" fill="#f59e0b"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat"><b>93%</b><span>coconut detection accuracy (YOLOv11)</span></div>
+      <div class="stat amber"><b>87%</b><span>leaf disease detection (MobileNetV2)</span></div>
+      <div class="stat"><b>&lt;2s</b><span>inference on Jetson Nano, at the edge</span></div>
+      <div class="stat amber"><b>1000+</b><span>labelled images from Tumkur farms</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= CONSOLE ================= -->
+<section id="console">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Interactive console</p>
+      <h2>Run a drone scan, watch it think</h2>
+      <p>In the real grove, a drone or fixed camera feeds frames to the Jetson Nano. YOLOv11 boxes every coconut and
+        classifies its maturity; MobileNetV2 reads the leaves. Press the button — this is that exact sequence, simulated.</p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="console-grid">
+        <div>
+          <div class="scan-stage" id="scanStage">
+            <svg viewBox="0 0 720 460" role="img" aria-label="Simulated drone camera view of palm crowns with coconut detection boxes">
+              <defs>
+                <linearGradient id="camSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0b3d24"/><stop offset="1" stop-color="#052114"/>
+                </linearGradient>
+                <g id="crown">
+                  <path d="M0 0 Q-95 -52 -150 -12" stroke="#22c55e" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q-62 -78 -128 -84" stroke="#16a34a" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q6 -92 58 -104" stroke="#4ade80" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q82 -70 148 -36" stroke="#22c55e" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q96 -28 138 30" stroke="#15803d" stroke-width="9" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q-88 6 -128 52" stroke="#15803d" stroke-width="9" fill="none" stroke-linecap="round"/>
+                </g>
+              </defs>
+              <rect width="720" height="460" fill="url(#camSky)"/>
+              <g stroke="rgba(163,230,53,.12)" stroke-width="1">
+                <line x1="180" y1="0" x2="180" y2="460"/><line x1="360" y1="0" x2="360" y2="460"/><line x1="540" y1="0" x2="540" y2="460"/>
+                <line x1="0" y1="153" x2="720" y2="153"/><line x1="0" y1="306" x2="720" y2="306"/>
+              </g>
+              <text x="18" y="34" fill="#a3e635" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700">● CAM 01 · DRONE FEED (SIMULATED)</text>
+              <text x="702" y="34" fill="#9fc7ae" font-family="JetBrains Mono,monospace" font-size="14" text-anchor="end" id="camClock">--:--:--</text>
+
+              <use href="#crown" transform="translate(175,205)"/>
+              <use href="#crown" transform="translate(475,165) scale(1.12)"/>
+              <use href="#crown" transform="translate(330,360) scale(.94)"/>
+              <use href="#crown" transform="translate(620,355) scale(.88)"/>
+              <path d="M175 205 Q182 330 172 460 M475 165 Q486 320 478 460 M330 360 Q336 420 332 460 M620 355 Q626 420 622 460" stroke="#5b4426" stroke-width="13" fill="none" stroke-linecap="round"/>
+
+              <!-- coconuts -->
+              <g id="nuts">
+                <circle cx="148" cy="222" r="17" fill="#b45309"/><circle cx="186" cy="230" r="16" fill="#f59e0b"/>
+                <circle cx="166" cy="252" r="15" fill="#84cc16"/><circle cx="205" cy="208" r="14" fill="#65a30d"/>
+                <circle cx="448" cy="188" r="18" fill="#f59e0b"/><circle cx="490" cy="196" r="17" fill="#b45309"/>
+                <circle cx="468" cy="220" r="15" fill="#a3e635"/><circle cx="512" cy="176" r="14" fill="#84cc16"/>
+                <circle cx="306" cy="378" r="16" fill="#f59e0b"/><circle cx="344" cy="386" r="15" fill="#a3e635"/>
+                <circle cx="324" cy="406" r="14" fill="#b45309"/>
+                <circle cx="600" cy="372" r="15" fill="#84cc16"/><circle cx="636" cy="380" r="16" fill="#f59e0b"/>
+              </g>
+
+              <!-- detection boxes (revealed by JS) -->
+              <g font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">
+                <g class="det" data-at="350"><rect x="126" y="200" width="44" height="44" fill="none" stroke="#fbbf24" stroke-width="2.5" rx="5"/><rect x="126" y="176" width="118" height="22" rx="5" fill="#fbbf24"/><text x="134" y="192" fill="#1a1002">Mature 94%</text></g>
+                <g class="det" data-at="650"><rect x="164" y="208" width="44" height="44" fill="none" stroke="#fbbf24" stroke-width="2.5" rx="5"/><rect x="164" y="184" width="118" height="22" rx="5" fill="#fbbf24"/><text x="172" y="200" fill="#1a1002">Mature 92%</text></g>
+                <g class="det" data-at="950"><rect x="144" y="230" width="44" height="44" fill="none" stroke="#a3e635" stroke-width="2.5" rx="5"/><rect x="96" y="276" width="112" height="22" rx="5" fill="#a3e635"/><text x="104" y="292" fill="#0a1f05">Tender 91%</text></g>
+                <g class="det" data-at="1250"><rect x="426" y="166" width="46" height="46" fill="none" stroke="#fbbf24" stroke-width="2.5" rx="5"/><rect x="426" y="142" width="118" height="22" rx="5" fill="#fbbf24"/><text x="434" y="158" fill="#1a1002">Mature 95%</text></g>
+                <g class="det" data-at="1550"><rect x="446" y="198" width="44" height="44" fill="none" stroke="#a3e635" stroke-width="2.5" rx="5"/><rect x="446" y="244" width="112" height="22" rx="5" fill="#a3e635"/><text x="454" y="260" fill="#0a1f05">Tender 90%</text></g>
+                <g class="det" data-at="1850"><rect x="284" y="356" width="44" height="44" fill="none" stroke="#fbbf24" stroke-width="2.5" rx="5"/><rect x="236" y="332" width="118" height="22" rx="5" fill="#fbbf24"/><text x="244" y="348" fill="#1a1002">Mature 93%</text></g>
+                <g class="det" data-at="2150"><rect x="578" y="350" width="44" height="44" fill="none" stroke="#7dd3fc" stroke-width="2.5" rx="5"/><rect x="528" y="326" width="128" height="22" rx="5" fill="#7dd3fc"/><text x="536" y="342" fill="#082f49">Immature 89%</text></g>
+                <g class="det" data-at="2450"><rect x="490" y="154" width="44" height="44" fill="none" stroke="#7dd3fc" stroke-width="2.5" rx="5"/><rect x="486" y="130" width="128" height="22" rx="5" fill="#7dd3fc"/><text x="494" y="146" fill="#082f49">Immature 88%</text></g>
+              </g>
+            </svg>
+            <div class="scanline" id="scanline"></div>
+          </div>
+          <p class="scan-status" id="scanStatus" style="margin-top:14px">▸ Edge console idle. Jetson Nano ready — press “Run drone scan”.</p>
+        </div>
+
+        <div class="console-side">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="font-size:22px">Harvest count</h3>
+            <span class="sim-tag">Simulated output</span>
+          </div>
+          <div class="counter-grid">
+            <div class="counter"><b id="cTrees">0</b><span>Trees scanned</span></div>
+            <div class="counter"><b id="cTotal">0</b><span>Coconuts counted</span></div>
+            <div class="counter mature"><b id="cMature">0</b><span>🟠 Mature · harvest now</span></div>
+            <div class="counter tender"><b id="cTender">0</b><span>🟢 Tender · ~2 weeks</span></div>
+            <div class="counter immature"><b id="cImmature">0</b><span>🔵 Immature · growing</span></div>
+            <div class="counter"><b id="cInfer">—</b><span>Edge inference</span></div>
+          </div>
+          <div class="result-card" id="diseaseCard">
+            <h3>⚠ Leaf check — early yellowing detected</h3>
+            <p>MobileNetV2 flags <strong>leaf yellowing (86% confidence)</strong> on 3 of 48 trees in Block B.
+              Likely potassium deficiency, not blight. Recommendation: soil-test Block B and apply potash before the next irrigation cycle.</p>
+          </div>
+          <button class="btn" id="scanBtn" type="button">🛸&nbsp; Run drone scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TELEMETRY ================= -->
+<section id="telemetry" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Live telemetry</p>
+      <h2>The grove, reporting in</h2>
+      <p>Soil probes and a weather node stream into the same edge box. These tiles tick every two seconds —
+        <strong style="color:var(--amber2)">simulated values</strong>, standing in for the real sensors in the field.</p>
+    </div>
+    <div class="tele-grid reveal">
+      <div class="tile"><div class="label">Soil moisture <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tMoist">38.4</span><small>%</small></div>
+        <div class="sub">Block B · 30 cm depth · healthy range 32–45%</div>
+        <div class="bar"><i id="bMoist" style="width:58%"></i></div></div>
+      <div class="tile amber"><div class="label">Air temperature <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tTemp">31.2</span><small>°C</small></div>
+        <div class="sub">Tumkur grove canopy sensor</div>
+        <div class="bar"><i id="bTemp" style="width:64%"></i></div></div>
+      <div class="tile"><div class="label">Humidity <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tHum">67</span><small>% RH</small></div>
+        <div class="sub">Leaf-wetness risk: moderate</div>
+        <div class="bar"><i id="bHum" style="width:67%"></i></div></div>
+      <div class="tile amber"><div class="label">Soil pH <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tPh">6.4</span><small> pH</small></div>
+        <div class="sub">Ideal for coconut: 5.5 – 7.0</div>
+        <div class="bar"><i id="bPh" style="width:62%"></i></div></div>
+      <div class="tile"><div class="label">NPK · Nitrogen <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tN">142</span><small> kg/ha</small></div>
+        <div class="sub">Adequate for this quarter</div>
+        <div class="bar"><i id="bN" style="width:71%"></i></div></div>
+      <div class="tile"><div class="label">NPK · Phosphorus <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tP">38</span><small> kg/ha</small></div>
+        <div class="sub">Slightly low — watch next cycle</div>
+        <div class="bar"><i id="bP" style="width:44%"></i></div></div>
+      <div class="tile amber"><div class="label">NPK · Potassium <span class="pulse-dot"></span></div>
+        <div class="value"><span id="tK">96</span><small> kg/ha</small></div>
+        <div class="sub">Low — matches leaf yellowing in Block B</div>
+        <div class="bar"><i id="bK" style="width:36%"></i></div></div>
+      <div class="tile"><div class="label">Edge device <span class="pulse-dot"></span></div>
+        <div class="value" style="font-size:25px;padding-top:7px">Jetson Nano</div>
+        <div class="sub mono" id="tEdge">inference 412 ms · 14 FPS · 41°C</div>
+        <div class="bar"><i id="bEdge" style="width:78%"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FORECAST ================= -->
+<section id="forecast" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Yield forecast</p>
+      <h2>What this grove will give</h2>
+      <p>Counts from the scan become a harvest plan. Poor diagnosis costs coconut farmers roughly a
+        <strong style="color:var(--amber2)">28% yield gap</strong> — CocoSmart exists to close it. <span class="sim-tag">Simulated data</span></p>
+    </div>
+    <div class="chart-grid">
+      <div class="panel chart-panel reveal" id="yieldPanel">
+        <h3>Forecast harvest — next 6 months</h3>
+        <p class="hint">Mature nuts expected per month, Block A + B (simulated)</p>
+        <svg viewBox="0 0 560 290" style="width:100%;height:auto" role="img" aria-label="Bar chart of forecast monthly coconut harvest">
+          <g stroke="rgba(255,255,255,.09)"><line x1="46" y1="30" x2="540" y2="30"/><line x1="46" y1="95" x2="540" y2="95"/><line x1="46" y1="160" x2="540" y2="160"/><line x1="46" y1="225" x2="540" y2="225"/></g>
+          <g font-family="JetBrains Mono,monospace" font-size="12" fill="#6b927b">
+            <text x="38" y="34" text-anchor="end">900</text><text x="38" y="99" text-anchor="end">600</text>
+            <text x="38" y="164" text-anchor="end">300</text><text x="38" y="229" text-anchor="end">0</text>
+          </g>
+          <g id="yieldBars"></g>
+          <polyline id="yieldLine" points="" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="yieldDots" fill="#fbbf24"></g>
+          <g font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#9fc7ae" text-anchor="middle">
+            <text x="92" y="252">Jan</text><text x="172" y="252">Feb</text><text x="252" y="252">Mar</text>
+            <text x="332" y="252">Apr</text><text x="412" y="252">May</text><text x="492" y="252">Jun</text>
+          </g>
+        </svg>
+      </div>
+      <div class="panel chart-panel reveal" id="donutPanel">
+        <h3>Maturity mix today</h3>
+        <p class="hint">From the latest scan (simulated)</p>
+        <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+          <svg viewBox="0 0 190 190" style="width:168px;height:168px;flex:none" role="img" aria-label="Donut chart of coconut maturity distribution">
+            <circle cx="95" cy="95" r="74" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="26"/>
+            <circle class="donut-seg" id="segMature" cx="95" cy="95" r="74" fill="none" stroke="#f59e0b" stroke-width="26" transform="rotate(-90 95 95)"/>
+            <circle class="donut-seg" id="segTender" cx="95" cy="95" r="74" fill="none" stroke="#a3e635" stroke-width="26" transform="rotate(-90 95 95)"/>
+            <circle class="donut-seg" id="segImmature" cx="95" cy="95" r="74" fill="none" stroke="#38bdf8" stroke-width="26" transform="rotate(-90 95 95)"/>
+            <text x="95" y="92" text-anchor="middle" fill="#ecfdf5" font-family="Fraunces,serif" font-size="30" font-weight="800">1,284</text>
+            <text x="95" y="114" text-anchor="middle" fill="#9fc7ae" font-size="12" font-weight="600">nuts counted</text>
+          </svg>
+          <div class="legend" style="flex:1;min-width:170px">
+            <div><i style="background:#f59e0b"></i>Mature — harvest now <span class="n">42%</span></div>
+            <div><i style="background:#a3e635"></i>Tender — ~2 weeks <span class="n">35%</span></div>
+            <div><i style="background:#38bdf8"></i>Immature — growing <span class="n">23%</span></div>
+            <p style="color:var(--muted);font-size:13.5px;margin-top:6px">539 nuts are ready this week — roughly ₹6,400 at current Tumkur copra-linked prices.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RECOMMENDATION ================= -->
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div class="panel reveal">
+      <div class="reco">
+        <div class="reco-avatar" aria-hidden="true">🌴</div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+            <h2 style="font-size:clamp(24px,3.4vw,34px)">This week's advice</h2>
+            <div class="lang-toggle" role="group" aria-label="Recommendation language">
+              <button type="button" id="langEn" class="active">English</button>
+              <button type="button" id="langKn">ಕನ್ನಡ</button>
+            </div>
+          </div>
+          <p class="reco-text" id="recoText"></p>
+          <p class="reco-meta">Generated by the LLM advisor from scan + sensor data, in the farmer's language.
+            In the real system this arrives on the dashboard and by SMS. <span class="sim-tag">Prototype</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Under the hood</p>
+      <h2>How the real system works</h2>
+      <p>Everything on this page is an animation of a real pipeline, built and tested with images from Tumkur farms.
+        The intelligence lives on the farm itself — the Jetson Nano — so it works even where connectivity doesn't.</p>
+    </div>
+    <div class="arch reveal">
+      <div class="arch-step"><div class="icon">🛸</div><h3>1 · See the grove</h3>
+        <p>A drone or fixed camera captures crown images tree by tree; soil probes report moisture, pH and NPK.</p>
+        <span class="tag">Drone / camera + sensors</span></div>
+      <div class="arch-step"><div class="icon">🧠</div><h3>2 · Think at the edge</h3>
+        <p>On the Jetson Nano, YOLOv11 counts and grades coconuts while MobileNetV2 classifies leaf health — blight, yellowing, wilt, healthy.</p>
+        <span class="tag">Jetson Nano · &lt;2s inference</span></div>
+      <div class="arch-step"><div class="icon">⚙️</div><h3>3 · Serve the data</h3>
+        <p>A Flask / FastAPI backend stores counts, disease flags and telemetry in PostgreSQL / InfluxDB and exposes them to the dashboard.</p>
+        <span class="tag">Flask · FastAPI · PostgreSQL</span></div>
+      <div class="arch-step"><div class="icon">📱</div><h3>4 · Advise the farmer</h3>
+        <p>The React dashboard shows the harvest plan, and an LLM turns it into plain advice in English or Kannada.</p>
+        <span class="tag">React · LLM · EN / ಕನ್ನಡ</span></div>
+    </div>
+
+    <div class="results reveal" style="margin-top:34px">
+      <div class="stat"><b>93%</b><span>coconut detection accuracy</span></div>
+      <div class="stat amber"><b>87%</b><span>leaf disease detection accuracy</span></div>
+      <div class="stat"><b>&lt;2s</b><span>per-frame inference on Jetson Nano</span></div>
+      <div class="stat amber"><b>1000+</b><span>labelled images from Tumkur farms</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <strong style="color:var(--ink);font-family:Fraunces,serif;font-size:18px">🥥 CocoSmart</strong><br>
+      Academic project · 2024–25 · Mohammed Arif<br>
+      <span style="color:var(--faint)">Animated prototype — simulated output. The real system needs the Jetson Nano, cameras and sensors in the field.</span>
+    </div>
+    <a class="btn ghost" href="https://github.com/Arifcodes11/Sustainable-Coconut-Cultivation-with-edge-computing-and--data-analytics" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- camera clock ---------- */
+  function tickClock(){
+    var el = $("camClock"); if(!el) return;
+    var d = new Date();
+    el.textContent = d.toLocaleTimeString("en-IN",{hour12:false});
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- reveal on scroll + charts ---------- */
+  var yieldData = [512, 608, 744, 812, 690, 566]; // simulated nuts/month
+  function buildYield(){
+    var g = $("yieldBars"), line = $("yieldLine"), dots = $("yieldDots");
+    if(!g) return;
+    var base = 225, maxH = 195, maxV = 900, pts = [];
+    yieldData.forEach(function(v, i){
+      var h = Math.round(v / maxV * maxH);
+      var x = 62 + i * 80, y = base - h;
+      var r = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      r.setAttribute("x", x); r.setAttribute("y", y);
+      r.setAttribute("width", 60); r.setAttribute("height", h);
+      r.setAttribute("rx", 9);
+      r.setAttribute("fill", i === 3 ? "#f59e0b" : "#65a30d");
+      r.setAttribute("class", "ybar");
+      r.style.transitionDelay = (i * 0.12) + "s";
+      g.appendChild(r);
+      var t = document.createElementNS("http://www.w3.org/2000/svg","text");
+      t.setAttribute("x", x + 30); t.setAttribute("y", y - 10);
+      t.setAttribute("text-anchor","middle");
+      t.setAttribute("fill","#ecfdf5"); t.setAttribute("font-size","14");
+      t.setAttribute("font-weight","700"); t.setAttribute("font-family","JetBrains Mono,monospace");
+      t.textContent = v;
+      g.appendChild(t);
+      pts.push((x + 30) + "," + y);
+      var c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("cx", x + 30); c.setAttribute("cy", y); c.setAttribute("r", 5);
+      c.setAttribute("stroke","#04120a"); c.setAttribute("stroke-width","2");
+      dots.appendChild(c);
+    });
+    line.setAttribute("points", pts.join(" "));
+  }
+  buildYield();
+
+  function setDonut(){
+    var C = 2 * Math.PI * 74; // circumference
+    var parts = [
+      { id:"segMature",   frac:0.42, start:0 },
+      { id:"segTender",   frac:0.35, start:0.42 },
+      { id:"segImmature", frac:0.23, start:0.77 }
+    ];
+    parts.forEach(function(p){
+      var el = $(p.id); if(!el) return;
+      el.setAttribute("stroke-dasharray", (p.frac * C - 4) + " " + C);
+      el.setAttribute("stroke-dashoffset", String(-p.start * C));
+    });
+  }
+  // start collapsed, animate when visible
+  ["segMature","segTender","segImmature"].forEach(function(id){
+    var el = $(id); if(el){ el.setAttribute("stroke-dasharray","0 999"); }
+  });
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add("inview");
+        if(e.target.id === "donutPanel") setDonut();
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.18 });
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  if(reduced){ setDonut(); }
+
+  /* ---------- drone scan sequence ---------- */
+  var btn = $("scanBtn"), status = $("scanStatus"), line = $("scanline");
+  var dets = Array.prototype.slice.call(document.querySelectorAll(".det"));
+  var targets = { cTrees:48, cTotal:1284, cMature:539, cTender:449, cImmature:296 };
+  var timers = [];
+
+  function animateCount(id, target, duration){
+    var el = $(id); if(!el) return;
+    if(reduced){ el.textContent = target.toLocaleString("en-IN"); return; }
+    var start = null;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min(1, (ts - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString("en-IN");
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function setStatus(html){ if(status) status.innerHTML = html; }
+
+  function runScan(){
+    timers.forEach(clearTimeout); timers = [];
+    dets.forEach(function(d){ d.classList.remove("show"); });
+    $("diseaseCard").classList.remove("show");
+    ["cTrees","cTotal","cMature","cTender","cImmature"].forEach(function(id){ $(id).textContent = "0"; });
+    $("cInfer").textContent = "—";
+    btn.disabled = true;
+    btn.innerHTML = "🛸&nbsp; Scanning the grove…";
+
+    line.classList.remove("running");
+    void line.offsetWidth; // restart animation
+    if(!reduced) line.classList.add("running");
+
+    setStatus("▸ Drone airborne — capturing crown images, Block A + B…");
+    timers.push(setTimeout(function(){
+      setStatus("▸ YOLOv11 on Jetson Nano — boxing coconuts, grading maturity…");
+    }, reduced ? 60 : 1100));
+    timers.push(setTimeout(function(){
+      setStatus("▸ MobileNetV2 — reading leaf health across 48 trees…");
+    }, reduced ? 120 : 2300));
+
+    dets.forEach(function(d){
+      var at = reduced ? 150 : parseInt(d.getAttribute("data-at"), 10);
+      timers.push(setTimeout(function(){ d.classList.add("show"); }, at));
+    });
+
+    timers.push(setTimeout(function(){
+      animateCount("cTrees", targets.cTrees, 1400);
+      animateCount("cTotal", targets.cTotal, 1800);
+      animateCount("cMature", targets.cMature, 1800);
+      animateCount("cTender", targets.cTender, 1800);
+      animateCount("cImmature", targets.cImmature, 1800);
+      $("cInfer").textContent = "0.41s";
+    }, reduced ? 200 : 2600));
+
+    timers.push(setTimeout(function(){
+      $("diseaseCard").classList.add("show");
+      setStatus("<span class='ok'>✓ Scan complete (simulated).</span> 48 trees · 1,284 nuts · 539 ready to harvest · 3 trees flagged for yellowing.");
+      btn.disabled = false;
+      btn.innerHTML = "🛸&nbsp; Run drone scan again";
+      line.classList.remove("running");
+    }, reduced ? 400 : 3600));
+  }
+  if(btn) btn.addEventListener("click", runScan);
+
+  /* ---------- simulated telemetry ---------- */
+  var tele = {
+    moist:{ v:38.4, min:33, max:44, step:.7, fmt:function(v){return v.toFixed(1);}, bar:function(v){return (v-25)/30*100;} },
+    temp: { v:31.2, min:29.5, max:33.5, step:.35, fmt:function(v){return v.toFixed(1);}, bar:function(v){return (v-24)/16*100;} },
+    hum:  { v:67, min:60, max:76, step:1.6, fmt:function(v){return Math.round(v);}, bar:function(v){return v;} },
+    ph:   { v:6.4, min:6.1, max:6.7, step:.06, fmt:function(v){return v.toFixed(1);}, bar:function(v){return (v-4.5)/4*100;} },
+    n:    { v:142, min:136, max:148, step:2, fmt:function(v){return Math.round(v);}, bar:function(v){return v/2;} },
+    p:    { v:38, min:35, max:41, step:1.2, fmt:function(v){return Math.round(v);}, bar:function(v){return v*1.15;} },
+    k:    { v:96, min:92, max:101, step:1.8, fmt:function(v){return Math.round(v);}, bar:function(v){return v/2.7;} }
+  };
+  var ids = { moist:["tMoist","bMoist"], temp:["tTemp","bTemp"], hum:["tHum","bHum"],
+              ph:["tPh","bPh"], n:["tN","bN"], p:["tP","bP"], k:["tK","bK"] };
+  function tickTele(){
+    Object.keys(tele).forEach(function(key){
+      var s = tele[key];
+      s.v += (Math.random() - 0.5) * 2 * s.step;
+      s.v = Math.max(s.min, Math.min(s.max, s.v));
+      var vEl = $(ids[key][0]), bEl = $(ids[key][1]);
+      if(vEl) vEl.textContent = s.fmt(s.v);
+      if(bEl) bEl.style.width = Math.max(4, Math.min(100, s.bar(s.v))) + "%";
+    });
+    var edge = $("tEdge");
+    if(edge){
+      var ms = Math.round(380 + Math.random() * 90);
+      var fps = (13 + Math.random() * 3).toFixed(0);
+      var tc = (40 + Math.random() * 3).toFixed(0);
+      edge.textContent = "inference " + ms + " ms · " + fps + " FPS · " + tc + "°C";
+    }
+  }
+  if(!reduced) setInterval(tickTele, 2000);
+
+  /* ---------- recommendation language toggle ---------- */
+  var reco = {
+    en: "“Harvest the 539 mature nuts in Block A this week — they are at peak copra weight. " +
+        "Three trees in Block B show early leaf yellowing from low potassium: apply potash before the next irrigation. " +
+        "Soil moisture is healthy, so skip watering for two days and save the pump run.”",
+    kn: "“ಈ ವಾರ ಬ್ಲಾಕ್ A ಯಲ್ಲಿರುವ 539 ಪಕ್ವ ತೆಂಗಿನಕಾಯಿಗಳನ್ನು ಕೊಯ್ಯಿರಿ — ಅವು ಕೊಬ್ಬರಿ ತೂಕದಲ್ಲಿ ಉತ್ತಮವಾಗಿವೆ. " +
+        "ಬ್ಲಾಕ್ B ಯ ಮೂರು ಮರಗಳಲ್ಲಿ ಪೊಟ್ಯಾಶ್ ಕೊರತೆಯಿಂದ ಎಲೆ ಹಳದಿಯಾಗುವ ಲಕ್ಷಣ ಕಂಡುಬಂದಿದೆ: ಮುಂದಿನ ನೀರಾವರಿಗೂ ಮೊದಲು ಪೊಟ್ಯಾಶ್ ಗೊಬ್ಬರ ನೀಡಿ. " +
+        "ಮಣ್ಣಿನ ತೇವಾಂಶ ಉತ್ತಮವಾಗಿದೆ, ಆದ್ದರಿಂದ ಎರಡು ದಿನ ನೀರು ಹಾಯಿಸುವುದನ್ನು ಬಿಟ್ಟು ಪಂಪ್ ವೆಚ್ಚ ಉಳಿಸಿ.”"
+  };
+  var recoEl = $("recoText"), bEn = $("langEn"), bKn = $("langKn");
+  function setLang(lang){
+    if(recoEl) recoEl.textContent = reco[lang];
+    if(bEn) bEn.classList.toggle("active", lang === "en");
+    if(bKn) bKn.classList.toggle("active", lang === "kn");
+    if(recoEl) recoEl.setAttribute("lang", lang === "kn" ? "kn" : "en");
+  }
+  if(bEn) bEn.addEventListener("click", function(){ setLang("en"); });
+  if(bKn) bKn.addEventListener("click", function(){ setLang("kn"); });
+  setLang("en");
+})();
+</script>
+</body>
+</html>
