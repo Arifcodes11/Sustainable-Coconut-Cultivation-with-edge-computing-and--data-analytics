@@ -1,47 +1,49 @@
-# CocoSmart — Animated Prototype
+# CocoSmart — Animated Prototype (v2)
 
-A single-file, animated **prototype demo** of CocoSmart, Mohammed Arif's academic
+A proper single-page website presenting CocoSmart, Mohammed Arif's academic
 project (2024–25) for sustainable coconut cultivation in Tumkur, Karnataka
 (Kalpataru Nadu).
 
-**Live prototype:** https://cocosmart.vercel.app *(animated demo — see disclaimer)*
+## Why an animated prototype?
 
-## ⚠️ Prototype disclaimer
+CocoSmart cannot be demoed live from a browser. The real system runs on an
+**NVIDIA Jetson Nano installed on the farm**, fed by a **drone or farm camera**
+and **soil sensors** in a coconut grove. Without that hardware there is no
+live feed to show.
 
-This page is a **simulation**. The real CocoSmart system runs on hardware —
-an NVIDIA Jetson Nano edge device fed by farm cameras / a drone and soil
-sensors in the grove. Without that hardware there is no live output to show,
-so this prototype animates what the real dashboard looks like and how a scan
-behaves: detection boxes, maturity counts, disease flags, telemetry,
-yield forecast, and farmer advice. All numbers on the page are simulated
-sample values, clearly labelled as such.
+This site is therefore an **animated recreation**: a real-time 3D grove
+(Three.js) with a scanning drone, plus the kind of output the system
+produces, so visitors can see how it looks and works. Sample values in the
+demo are illustrative and labelled as such; the only measured figures shown
+are the project's own results.
 
-## How the real system works
+## What's on the page
 
-1. **See the grove** — a drone or fixed camera captures palm-crown images
-   tree by tree; soil probes report moisture, pH and NPK.
-2. **Think at the edge** — on the Jetson Nano, **YOLOv11** counts coconuts
-   and classifies maturity (immature / tender / mature), while
-   **MobileNetV2** detects leaf disease (leaf blight, yellowing, wilt,
-   healthy). Inference runs in under 2 seconds, on the farm, no cloud needed.
-3. **Serve the data** — a Flask / FastAPI backend stores counts, disease
-   flags and telemetry in PostgreSQL / InfluxDB.
-4. **Advise the farmer** — a React dashboard shows the harvest plan, and an
-   LLM turns it into plain recommendations in **English and Kannada**.
+- **Overview** — what CocoSmart does, with project-result stats.
+- **Hardware notice** — why there is no live demo, and what the real
+  deployment needs (Jetson Nano, drone/camera, soil sensors).
+- **3D demo** — Three.js coconut grove (24 palms, sensor nodes, fog,
+  shadows), a drone with spinning rotors and a scan cone. Drag to rotate;
+  **Run scan** flies a survey pass and maturity labels (Mature / Tender /
+  Immature with confidence) appear on detected coconuts.
+- **Output** — sample scan report, clearly labelled "Sample output ·
+  illustrative": maturity counts, a leaf-health finding, a farmer
+  recommendation with English/ಕನ್ನಡ toggle, and sample sensor readings.
+- **How the real system works** — Drone/Camera → Jetson Nano
+  (YOLOv11 maturity + MobileNetV2 disease) → Flask/FastAPI →
+  React dashboard + LLM recommendations in English/Kannada.
+- **Results** — from the project README only: 93% coconut detection,
+  87% disease detection, <2 s Jetson Nano inference, 1000+ labelled images
+  from Tumkur farms, ~28% regional yield-gap context.
 
-## Results from the real project
+## Tech
 
-- **93%** coconut detection accuracy
-- **87%** leaf disease detection accuracy
-- **< 2 s** inference on Jetson Nano
-- **1000+** labelled images collected from Tumkur farms
-- Targets the ~**28% yield gap** caused by poor diagnosis
+Single self-contained `index.html`: Inter + Sora typography (JetBrains Mono
+for data labels, Noto Sans Kannada for Kannada), Three.js 0.160 via CDN
+import map, vanilla JS. Responsive, `prefers-reduced-motion` respected,
+rendering pauses off-screen, WebGL fallback message included.
 
-## About this file
+## Links
 
-`index.html` is fully self-contained (vanilla HTML/CSS/JS, inline SVG,
-Google Fonts only, no external images). Open it in any browser, or serve the
-folder statically — that's all the Vercel deployment does.
-
-Main project repository:
-https://github.com/Arifcodes11/Sustainable-Coconut-Cultivation-with-edge-computing-and--data-analytics
+- Live prototype: https://cocosmart-kappa.vercel.app
+- Project repository: https://github.com/Arifcodes11/Sustainable-Coconut-Cultivation-with-edge-computing-and--data-analytics
