@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CocoSmart — Edge AI for Coconut Farms | Animated Prototype</title>
-<meta name="description" content="CocoSmart is an academic edge-AI system for coconut farms in Tumkur, Karnataka: a Jetson Nano runs YOLOv11 maturity counting and MobileNetV2 leaf-disease detection. This site is an animated prototype showing how it looks and what output it produces, because the real system needs on-site hardware.">
+<meta name="description" content="CocoSmart is an academic edge-AI system for coconut farms in Tumkur, Karnataka: a Jetson Nano runs YOLOv11 maturity counting and MobileNetV2 leaf-disease detection locally on the farm, fully offline with no cloud required. This site is an animated prototype showing how it looks and what output it produces, because the real system needs on-site hardware.">
+<meta name="theme-color" content="#06130c">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,7 +32,7 @@ h1,h2,h3{font-family:"Sora","Inter",sans-serif;letter-spacing:-.02em;line-height
 header{position:sticky;top:0;z-index:50;background:rgba(6,19,12,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
 .nav{display:flex;align-items:center;gap:28px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Sora",sans-serif;font-weight:700;font-size:18px;letter-spacing:-.01em}
-.logo-mark{width:32px;height:32px;border-radius:9px;flex:none;background:linear-gradient(145deg,#365314,#1a2e12);border:1px solid rgba(163,230,53,.35);display:grid;place-items:center}
+.logo-mark{width:32px;height:32px;border-radius:9px;flex:none;display:block}
 .nav-links{display:flex;gap:26px;margin-left:8px}
 .nav-links a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s}
 .nav-links a:hover{color:var(--text)}
@@ -123,6 +126,11 @@ section{padding:72px 0}
 .flow-step p{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.7}
 .flow-step .arrow{position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--faint);z-index:2;font-size:18px}
 
+.offline-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.offline-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius-lg);padding:26px}
+.offline-card .o-ico{width:40px;height:40px;border-radius:11px;background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.25);display:grid;place-items:center}
+.offline-card h3{font-size:16.5px;font-weight:700;margin-top:16px}
+.offline-card p{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.7}
 .results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .result{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius-lg);padding:28px 26px}
 .result .r-num{font-family:"Sora",sans-serif;font-size:38px;font-weight:800;letter-spacing:-.03em}
@@ -149,13 +157,13 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
   .sensor-grid{grid-template-columns:repeat(2,1fr)}
   .flow{grid-template-columns:1fr 1fr}
   .flow-step .arrow{display:none}
-  .results-grid{grid-template-columns:repeat(2,1fr)}
+  .results-grid,.offline-grid{grid-template-columns:repeat(2,1fr)}
   .demo-frame{aspect-ratio:auto;height:480px}
   section{padding:52px 0}
 }
 @media (max-width:540px){
   .badge{display:none}
-  .hero-stats,.sensor-grid,.flow,.results-grid{grid-template-columns:1fr}
+  .hero-stats,.sensor-grid,.flow,.results-grid,.offline-grid{grid-template-columns:1fr}
   .maturity-row{grid-template-columns:92px 1fr 52px;gap:10px}
   .drag-hint{display:none}
 }
@@ -171,9 +179,7 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
 <header>
   <div class="wrap nav">
     <a class="logo" href="#top" aria-label="CocoSmart home">
-      <span class="logo-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21v-8" stroke="#a3e635" stroke-width="2" stroke-linecap="round"/><path d="M12 13C12 9 9 6 5 5c1 4 3.5 7 7 8Zm0 0c0-4 3-7 7-8-1 4-3.5 7-7 8Zm0 0c-1-4 .5-7.5 3-10" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="15" r="1.6" fill="#fbbf24"/><circle cx="14.5" cy="15" r="1.6" fill="#a3e635"/></svg>
-      </span>
+      <img class="logo-mark" src="favicon.svg" alt="" width="32" height="32">
       CocoSmart
     </a>
     <nav class="nav-links" aria-label="Sections">
@@ -181,6 +187,7 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
       <a href="#demo">3D Demo</a>
       <a href="#output">Output</a>
       <a href="#how">How it works</a>
+      <a href="#offline">Offline-first</a>
       <a href="#results">Results</a>
     </nav>
     <div class="nav-right">
@@ -194,13 +201,15 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
 
   <div class="hero" id="overview">
     <div class="wrap">
-      <p class="eyebrow">Edge AI · Tumkur, Karnataka</p>
+      <p class="eyebrow">Edge AI · Works offline · No cloud required</p>
       <h1>Reading the coconut grove, <span class="accent">on the edge.</span></h1>
       <p class="hero-sub">
         CocoSmart modernises coconut farming in Tumkur — the Kalpataru Nadu — with AI that runs
         where the trees are. A drone or camera captures the grove, an NVIDIA Jetson Nano classifies
         coconut maturity and leaf disease on-device, and farmers get clear, local-language
-        recommendations instead of guesswork.
+        recommendations instead of guesswork. Because inference runs locally on the farm, CocoSmart
+        keeps working in internet-less areas — no cloud connection is required, and connectivity is
+        only ever used for optional syncing and remote viewing.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="#demo">Watch the 3D demo</a>
@@ -222,10 +231,13 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
           <p class="eyebrow" style="color:var(--amber);margin-bottom:14px">Why this is an animated prototype</p>
           <h2 id="notice-title">The real system needs hardware on the farm — so this page recreates it.</h2>
           <p>
-            CocoSmart cannot be demoed live from a browser. The real system runs on an
+            CocoSmart cannot be demoed live from a browser — not because it needs the internet, but
+            because it needs its hardware. The real system runs on an
             <strong>NVIDIA Jetson Nano installed on site</strong>, fed by a <strong>drone or farm
             camera</strong> and <strong>soil sensors</strong> in a coconut grove in Tumkur.
-            Without that hardware, there is no live feed to show.
+            Once installed, it runs <strong>fully offline, with no cloud</strong>: inference, storage
+            and recommendations all happen on the farm, so it works in internet-less areas where
+            cloud-based tools cannot. Without that hardware here, there is no live feed to show.
           </p>
           <p>
             This website is therefore an <strong>animated recreation</strong>: a 3D grove, a scanning
@@ -245,6 +257,10 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
           <li>
             <span class="hw-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21v-7" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/><path d="M12 14a4 4 0 1 1 4-4" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/><path d="M5 21h14" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/></svg></span>
             <div><b>Soil sensors</b><span>Moisture and soil conditions from the grove floor</span></div>
+          </li>
+          <li>
+            <span class="hw-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.6" fill="#a3e635"/><path d="M4 4l16 16" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <div><b>No internet required</b><span>Runs offline on the farm; cloud sync is optional, only when connectivity is available</span></div>
           </li>
         </ul>
       </div>
@@ -403,13 +419,50 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
         <div class="flow-step reveal">
           <div class="step-num">STEP 03</div>
           <h3>Flask / FastAPI backend</h3>
-          <p>Results are sent to the backend and stored (PostgreSQL / InfluxDB) so each survey builds a history for the farm.</p>
+          <p>Results are stored on the farm (PostgreSQL / InfluxDB) so each survey builds a history for the farm — no internet connection needed.</p>
           <span class="arrow" aria-hidden="true">→</span>
         </div>
         <div class="flow-step reveal">
           <div class="step-num">STEP 04</div>
           <h3>Dashboard + LLM advice</h3>
-          <p>A React dashboard shows counts, health and trends, and an LLM turns findings into personalised recommendations in English or Kannada.</p>
+          <p>A React dashboard on the farm network shows counts, health and trends, and recommendations are available on site in English or Kannada. Syncing to the cloud for remote viewing is optional, only when connectivity is available.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OFFLINE-FIRST ================= -->
+  <section id="offline" aria-labelledby="offline-title" style="padding-top:8px">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Edge-first design</p>
+        <h2 id="offline-title">Built for internet-less farms.</h2>
+        <p>
+          Many coconut farms sit where connectivity is weak or absent, so CocoSmart was designed the
+          other way round from cloud tools: the intelligence lives on the farm. With the hardware
+          installed, the system runs with or without internet — and without the cloud.
+        </p>
+      </div>
+      <div class="offline-grid">
+        <div class="offline-card reveal">
+          <span class="o-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" stroke="#a3e635" stroke-width="1.8"/><path d="M9 6V3m6 3V3m-6 18v-3m6 3v-3M6 9H3m3 6H3m18-6h-3m3 6h-3" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <h3>Inference on the farm</h3>
+          <p>YOLOv11 and MobileNetV2 run locally on the Jetson Nano — under 2 seconds per image in the project's results — with nothing sent to a cloud server.</p>
+        </div>
+        <div class="offline-card reveal">
+          <span class="o-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="#a3e635" stroke-width="1.8"/><path d="M9 20h6m-3-4v4" stroke="#a3e635" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <h3>Dashboard on the local network</h3>
+          <p>Counts, leaf health and recommendations are viewed on site over the farm's local network — no internet connection required to see them.</p>
+        </div>
+        <div class="offline-card reveal">
+          <span class="o-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="5.5" rx="8" ry="3" stroke="#a3e635" stroke-width="1.8"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" stroke="#a3e635" stroke-width="1.8"/></svg></span>
+          <h3>Data stays on site</h3>
+          <p>Survey results and sensor readings are stored on the farm, building a local history season after season, independent of connectivity.</p>
+        </div>
+        <div class="offline-card reveal">
+          <span class="o-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 18a4.5 4.5 0 1 1 .6-8.95A5.5 5.5 0 0 1 18.3 11 3.8 3.8 0 0 1 17.5 18H7Z" stroke="#a3e635" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 21v-6m0 0-2 2m2-2 2 2" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Cloud sync is optional</h3>
+          <p>If and when internet is available, results can sync for remote viewing and backup. If it never is, the system still does its full job on the farm.</p>
         </div>
       </div>
     </div>
@@ -454,7 +507,7 @@ footer{border-top:1px solid var(--line-soft);padding:40px 0 48px;margin-top:24px
 <footer>
   <div class="wrap footer-inner">
     <p>Academic project · 2024–25 · Mohammed Arif</p>
-    <p>Animated prototype — real system runs on farm hardware in Tumkur.</p>
+    <p>Animated prototype — real system runs offline on farm hardware in Tumkur, no cloud required.</p>
     <a href="https://github.com/Arifcodes11/Sustainable-Coconut-Cultivation-with-edge-computing-and--data-analytics" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
   </div>
 </footer>
