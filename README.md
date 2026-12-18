@@ -2,6 +2,8 @@
 
 <p align="center"><a href="https://cocosmart-kappa.vercel.app"><b>🟢 Animated prototype — cocosmart-kappa.vercel.app</b></a></p>
 
+<p align="center"><img src="docs/screenshots/cocosmart-preview.jpg" alt="CocoSmart preview" width="680"></p>
+
 > **Animated prototype — hardware system, works offline on Jetson Nano.** The real system runs on an NVIDIA Jetson Nano on the farm, fed by a drone/camera and soil sensors in Tumkur, Karnataka — fully offline, no cloud required. The linked site is an animated recreation of that system; its sample output is illustrative and labelled as such, never real farm data.
 
 *Academic major project (2024–25) by Mohammed Arif.*
