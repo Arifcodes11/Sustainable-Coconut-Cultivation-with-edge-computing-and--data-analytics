@@ -1,8 +1,10 @@
-# 🌴 Sustainable Coconut Cultivation with Edge Computing and Data Analytics
+# 🌴 CocoSmart — Sustainable Coconut Cultivation with Edge Computing and Data Analytics
 
-This project aims to modernize traditional coconut farming in **Tumkur, Karnataka** — also known as *Kalpataru Nadu* — using Artificial Intelligence, Edge Computing, and Data Analytics. It provides farmers with real-time insights to help improve yield, detect diseases early, and receive personalized recommendations through a smart, low-cost, and scalable system.
+<p align="center"><a href="https://cocosmart-kappa.vercel.app"><b>🟢 Animated prototype — cocosmart-kappa.vercel.app</b></a></p>
 
----
+> **Animated prototype — hardware system, works offline on Jetson Nano.** The real system runs on an NVIDIA Jetson Nano on the farm, fed by a drone/camera and soil sensors in Tumkur, Karnataka — fully offline, no cloud required. The linked site is an animated recreation of that system; its sample output is illustrative and labelled as such, never real farm data.
+
+*Academic major project (2024–25) by Mohammed Arif.*
 
 ## 📌 Abstract
 
@@ -24,7 +26,8 @@ Coconut cultivation in Tumkur faces challenges such as unpredictable yield, dise
 
 A drone or camera captures images of the coconut trees. These are processed on the edge device (Jetson Nano), which runs trained AI models (YOLOv11 for maturity, MobileNetV2 for disease). Results are sent to a backend (Flask) and displayed on a React dashboard. A large language model interprets the results and provides localized farming advice.
 
-![Setup](setup.png)
+<p align="center"><img src="setup.png" width="680" alt="CocoSmart hardware setup with Jetson Nano"></p>
+<p align="center"><sub>Real hardware setup — Jetson Nano edge device (not the animated prototype)</sub></p>
 
 ---
 
@@ -32,12 +35,12 @@ A drone or camera captures images of the coconut trees. These are processed on t
 
 | Layer              | Technologies                         |
 |--------------------|--------------------------------------|
-| Object Detection   | YOLOv11                              |
+| Object Detection   | YOLO (Ultralytics, TensorRT `.engine` on Jetson Nano; YOLOv11 in design) |
 | Disease Detection  | MobileNetV2                          |
 | Edge Hardware      | NVIDIA Jetson Nano                   |
-| Backend            | Flask / FastAPI                      |
+| Backend            | Flask (in repo: `main.py`, `disease.py`) |
 | Frontend           | React.js                             |
-| Database           | PostgreSQL / InfluxDB                |
+| Data / sync        | Firebase Realtime Database (in repo code); PostgreSQL / InfluxDB in design |
 | LLM Integration    | OpenAI GPT / Google Gemini API       |
 | Tools              | LabelImg, Git, Postman, Netlify, etc.|
 
@@ -73,4 +76,16 @@ A drone or camera captures images of the coconut trees. These are processed on t
 
 ---
 
+---
 
+## 🖥️ Animated prototype (this repo's `prototype/`)
+
+Single-page site in [`prototype/`](prototype/) — Three.js 3D coconut grove with a scanning drone, Inter/Sora typography, vanilla JS — deployed at [cocosmart-kappa.vercel.app](https://cocosmart-kappa.vercel.app). It recreates how the hardware system looks and works; sample values are illustrative. See [`prototype/README.md`](prototype/README.md).
+
+## Author
+
+**Mohammed Arif** — [@Arifcodes11](https://github.com/Arifcodes11)
+
+---
+
+© 2024–2025 Mohammed Arif. All rights reserved.

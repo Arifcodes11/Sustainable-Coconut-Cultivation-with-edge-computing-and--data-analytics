@@ -56,3 +56,7 @@ rendering pauses off-screen, WebGL fallback message included.
 
 - Live prototype: https://cocosmart-kappa.vercel.app
 - Project repository: https://github.com/Arifcodes11/Sustainable-Coconut-Cultivation-with-edge-computing-and--data-analytics
+
+---
+
+© 2024–2025 Mohammed Arif. All rights reserved.
