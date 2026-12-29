@@ -1,93 +1,78 @@
-# 🌴 CocoSmart — Sustainable Coconut Cultivation with Edge Computing and Data Analytics
+# 🌴 CocoSmart
 
-<p align="center"><a href="https://cocosmart-kappa.vercel.app"><b>🟢 Animated prototype — cocosmart-kappa.vercel.app</b></a></p>
+### Sustainable coconut cultivation with edge computing & data analytics
 
-<p align="center"><img src="docs/screenshots/cocosmart-preview.jpg" alt="CocoSmart preview" width="680"></p>
+<p align="center">
+  <a href="https://cocosmart-kappa.vercel.app"><b>🟢 Animated prototype — cocosmart-kappa.vercel.app</b></a>
+</p>
 
-> **Animated prototype — hardware system, works offline on Jetson Nano.** The real system runs on an NVIDIA Jetson Nano on the farm, fed by a drone/camera and soil sensors in Tumkur, Karnataka — fully offline, no cloud required. The linked site is an animated recreation of that system; its sample output is illustrative and labelled as such, never real farm data.
+<p align="center">
+  <img src="docs/screenshots/cocosmart-preview.jpg" alt="CocoSmart animated prototype preview" width="680">
+</p>
 
-*Academic major project (2024–25) by Mohammed Arif.*
+> **The intelligence lives in the grove, not in the cloud.**
+> CocoSmart reads coconut maturity and leaf disease on an NVIDIA Jetson
+> Nano installed on the farm in Tumkur, Karnataka — fully offline.
 
-## 📌 Abstract
+An academic major project (2024–25) by **Mohammed Arif**. The linked
+site is an **animated recreation** of the hardware system: its sample
+values are illustrative and labelled as such, never real farm data.
 
-Coconut cultivation in Tumkur faces challenges such as unpredictable yield, disease outbreaks, water stress, and lack of data-driven farming practices. This project proposes a smart system that uses AI models, deployed on edge devices like Jetson Nano, to detect coconut maturity and diseases from images, forecast yield using analytics, and generate local-language recommendations using LLMs. A web dashboard allows farmers and stakeholders to view actionable insights in real-time.
+## 🥥 How the real system works
 
----
+```text
+drone / farm camera ──▶ Jetson Nano (edge AI) ──▶ Flask backend
+soil sensors ─────────▶  YOLO maturity count        │
+                         MobileNetV2 leaf health    ▼
+                              React dashboard + English/Kannada advice
+                              (optional cloud sync when online)
+```
 
-## 🎯 Key Features
+<p align="center">
+  <img src="setup.png" alt="CocoSmart hardware setup with Jetson Nano" width="680">
+</p>
+<p align="center"><sub>The real hardware setup — Jetson Nano on site, not the animated prototype.</sub></p>
 
-- **Coconut Maturity Classification**: Identifies and counts coconuts at different stages (immature, tender, mature).
-- **Disease Detection**: Identifies common diseases affecting coconut leaves (e.g., leaf blight, yellowing).
-- **Edge Computing**: Real-time processing on Jetson Nano using onboard AI models.
-- **LLM-Powered Recommendations**: Provides personalized suggestions in English or Kannada based on detected conditions.
-- **React Dashboard**: A modern frontend interface to visualize the processed insights from the farm.
+## ✨ What it does
 
----
+- 🥥 **Maturity classification** — counts immature, tender, and mature
+  coconuts per survey flight for harvest planning.
+- 🍃 **Disease detection** — leaf blight, yellowing, wilt, and healthy.
+- 📴 **Offline-first edge inference** — no internet required on the farm;
+  connectivity is only for optional sync and remote viewing.
+- 🗣 **Local-language recommendations** in English or Kannada.
+- 📊 **React dashboard** for counts, health, and trends.
 
-## 🧱 System Architecture
+## 📈 Project-reported results
 
-A drone or camera captures images of the coconut trees. These are processed on the edge device (Jetson Nano), which runs trained AI models (YOLOv11 for maturity, MobileNetV2 for disease). Results are sent to a backend (Flask) and displayed on a React dashboard. A large language model interprets the results and provides localized farming advice.
+| Measure | Result |
+|---|---|
+| Coconut detection accuracy | 93% |
+| Leaf-disease detection accuracy | 87% |
+| Jetson Nano inference time | under 2 s / image |
+| Dataset | 1,000+ labelled images from Tumkur farms (LabelImg) |
 
-<p align="center"><img src="setup.png" width="680" alt="CocoSmart hardware setup with Jetson Nano"></p>
-<p align="center"><sub>Real hardware setup — Jetson Nano edge device (not the animated prototype)</sub></p>
+These figures are the project's own reported results, not independently
+benchmarked. Maturity labels: immature / tender / mature. Disease
+labels: leaf blight / yellowing / healthy / wilt.
 
----
+## 🛠 Stack — in this repo vs. design
 
-## 🌿 Technologies Used
+| Layer | In this repo |
+|---|---|
+| Detection | YOLO weights at repo root (`.pt` / `.onnx` / TensorRT `.engine`); YOLOv11 in the project design |
+| Disease model | MobileNetV2 (`.h5` weights, [`disease.py`](disease.py)) |
+| Backend | Flask + OpenCV ([`main.py`](main.py), [`disease.py`](disease.py)) |
+| Dashboard | React + Vite in [`mjr/`](mjr/), Chart.js, Gemini-powered advice |
+| Data sync | Firebase Realtime Database (supply your own service-account file — it is not in this repo) |
+| Prototype | Three.js animated grove in [`prototype/`](prototype/), deployed on Vercel |
 
-| Layer              | Technologies                         |
-|--------------------|--------------------------------------|
-| Object Detection   | YOLO (Ultralytics, TensorRT `.engine` on Jetson Nano; YOLOv11 in design) |
-| Disease Detection  | MobileNetV2                          |
-| Edge Hardware      | NVIDIA Jetson Nano                   |
-| Backend            | Flask (in repo: `main.py`, `disease.py`) |
-| Frontend           | React.js                             |
-| Data / sync        | Firebase Realtime Database (in repo code); PostgreSQL / InfluxDB in design |
-| LLM Integration    | OpenAI GPT / Google Gemini API       |
-| Tools              | LabelImg, Git, Postman, Netlify, etc.|
+PostgreSQL/InfluxDB storage appears in the design; the code in this
+repo syncs through Firebase. Model binaries live at the repo root, so
+cloning downloads several large weight files.
 
----
+## 👤 Author
 
-## 📊 Results
+**Mohammed Arif** — Software Engineer · [@Arifcodes11](https://github.com/Arifcodes11)
 
-| Parameter                     | Performance            |
-|------------------------------|------------------------|
-| Coconut Detection Accuracy   | 93%                    |
-| Disease Detection Accuracy   | 87%                    |
-| Jetson Nano Inference Time   | Under 2 seconds        |
-| Dashboard Update Speed       | Real-time (1s latency) |
-| LLM Response Time            | 2–3 seconds            |
-
----
-
-## 📂 Dataset Overview
-
-- ✅ 1000+ labeled coconut images captured from Tumkur farms.
-- ✅ Manually annotated using LabelImg.
-- ✅ Labels for maturity: Immature, Tender, Mature.
-- ✅ Labels for disease: Leaf blight, Yellowing, Healthy, Wilt.
-
----
-
-## 🗺️ Regional Impact – Tumkur (Kalpataru Nadu)
-
-- 🥥 Major contributor to Karnataka’s coconut yield.
-- 🚱 Faces drought and climate stress.
-- 📉 Approx. 28% yield gap due to poor diagnosis and timing.
-- 🌱 This project directly assists farmers with timely, AI-based decisions in a localized format.
-
----
-
----
-
-## 🖥️ Animated prototype (this repo's `prototype/`)
-
-Single-page site in [`prototype/`](prototype/) — Three.js 3D coconut grove with a scanning drone, Inter/Sora typography, vanilla JS — deployed at [cocosmart-kappa.vercel.app](https://cocosmart-kappa.vercel.app). It recreates how the hardware system looks and works; sample values are illustrative. See [`prototype/README.md`](prototype/README.md).
-
-## Author
-
-**Mohammed Arif** — [@Arifcodes11](https://github.com/Arifcodes11)
-
----
-
-© 2024–2025 Mohammed Arif. All rights reserved.
+*Kalpataru Nadu, read by edge AI. 🌴*
