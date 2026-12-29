@@ -1,0 +1,38 @@
+# Dependencies — never commit node_modules (install from package.json)
+node_modules/
+
+# Environment / secrets — never commit real values or service-account keys
+.env
+.env.*
+!.env.example
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
+
+# Build output
+dist/
+build/
+.next/
+.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ML model binaries — large weights do not belong in git history.
+# Already-tracked weights stay tracked until the planned purge;
+# new weights should be distributed separately (release asset / LFS).
+*.pt
+*.onnx
+*.engine
+*.h5
+
+# Stray shell-redirect files from unquoted pip version pins (e.g. lap>=0.5.12)
+=*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.log
