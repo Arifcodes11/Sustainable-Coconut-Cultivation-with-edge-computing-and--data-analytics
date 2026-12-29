@@ -68,8 +68,28 @@ labels: leaf blight / yellowing / healthy / wilt.
 | Prototype | Three.js animated grove in [`prototype/`](prototype/), deployed on Vercel |
 
 PostgreSQL/InfluxDB storage appears in the design; the code in this
-repo syncs through Firebase. Model binaries live at the repo root, so
-cloning downloads several large weight files.
+repo syncs through Firebase.
+
+## 🗂 Repository structure & known cleanup
+
+| Path | What it is |
+|---|---|
+| [`prototype/`](prototype/) | Animated Three.js prototype deployed on Vercel |
+| [`mjr/`](mjr/) | React + Vite dashboard |
+| [`main.py`](main.py) / [`disease.py`](disease.py) | Flask edge services (Jetson Nano) |
+| [`docs/`](docs/) | Screenshots |
+
+Model weights currently live at the repo root, so cloning downloads
+several large files. The weights actually referenced by the code are
+`best.pt` and `newb.engine` (`main.py`), `Trained_models_coco_disease.h5`
+(`disease.py`), and `newb.pt` (export script `new.py`). The remaining
+root weights (`best.engine`, `best.onnx`, `coco_disease.h5`,
+`newb.onnx`, `yolov5n.engine`, `yolov8n.*`) are unreferenced duplicates
+queued for removal, along with the committed `node_modules/` — both need
+a single git push rather than per-file deletes, and history will still
+contain them until a separate history rewrite is approved. A root
+`.gitignore` now prevents new copies from being committed. The Firebase
+service-account file is intentionally not in this repo.
 
 ## 👤 Author
 
